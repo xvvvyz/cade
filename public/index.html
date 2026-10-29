@@ -4,36 +4,19 @@
 <meta name="robots" content="noindex" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>cade (@xvvvyz)</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
 <style>
+  /* scripts/render-brand.ts and scripts/render-favicon.ts draw in the light
+     theme's colors. */
   :root {
     --color-background: #111;
-    --color-text-subtle: #999;
+    --color-text-subtle: #8a8a8a;
     --color-text: #ddd;
-    --color-grid: color-mix(in srgb, var(--color-text) 7%, transparent);
-    /* The grid color made opaque, so a card edge drawn over a grid line looks
-       the same as one drawn over the card instead of doubling up. */
-    --color-line: color-mix(
-      in srgb,
-      var(--color-text) 7%,
-      var(--color-background)
-    );
-    --color-line-hover: color-mix(
-      in srgb,
-      var(--color-text) 45%,
-      var(--color-background)
-    );
-    --color-fill: transparent;
-    --color-fill-hover: color-mix(
-      in srgb,
-      var(--color-text) 4%,
-      var(--color-background)
-    );
-    --font-family: -apple-system, Helvetica, sans-serif;
-    --font-size: 18px;
-    --grid: 1.5rem;
-    --space-1: 0.5rem;
-    --space-2: 1rem;
+    --color-line: color-mix(in srgb, var(--color-text) 12%, transparent);
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   @media (prefers-color-scheme: light) {
@@ -45,212 +28,198 @@
   }
 
   html {
-    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
     background-color: var(--color-background);
-    font-family: var(--font-family);
-    font-size: var(--font-size);
-    line-height: var(--grid);
-    overflow: auto;
+    color: var(--color-text);
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
   }
 
-  /* Clips the grid layer to the page. The overflow on html above keeps this
-     from passing up to the viewport, which would stop the page scrolling. */
   body {
-    align-items: center;
-    box-sizing: border-box;
     display: flex;
-    justify-content: center;
     margin: 0;
     min-height: 100dvh;
-    overflow: clip;
-    padding: var(--grid) var(--space-2);
   }
 
-  /* A grid cell is one line of text tall. Every height and gap below is a
-     whole number of cells, and the width an even number so both columns land
-     on grid lines. Cards sit edge to edge and share the grid line between
-     them. The icon links share the title's row, on its last line. */
+  /* Auto margins center main both ways, and drop to nothing when it is
+     taller than the screen, so it scrolls instead of being cut off. The mark,
+     intro, projects and links sit one gap apart. */
   main {
-    display: grid;
-    gap: var(--grid) 0;
-    grid-template-columns: 1fr auto;
-    max-width: calc(16 * var(--grid));
-    position: relative;
-    /* The first width is for browsers without round(). */
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    margin: auto;
+    max-width: 36rem;
+    padding: 3rem 1.5rem;
     width: 100%;
-    width: min(
-      calc(16 * var(--grid)),
-      round(down, 100%, calc(2 * var(--grid)))
-    );
   }
 
-  /* Anchored to main so a grid line always passes through its corner. */
-  main::before {
-    background-image:
-      linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
-      linear-gradient(var(--color-grid) 1px, transparent 1px);
-    background-size: var(--grid) var(--grid);
-    content: "";
-    inset: calc(-24 * var(--grid));
-    mask-image: radial-gradient(36rem circle, #000 20%, transparent);
-    pointer-events: none;
-    position: absolute;
-    z-index: -1;
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 
-  /* Each line box is one cell tall, so each line sits centered in its row. */
-  h1 {
+  a:focus-visible {
+    border-radius: 2px;
+    outline: 1px solid var(--color-text);
+    outline-offset: 4px;
+  }
+
+  .mark {
+    height: 2rem;
+    width: 2rem;
+  }
+
+  header > * {
     font-size: 1rem;
-    font-weight: 500;
-    height: calc(2 * var(--grid));
+    letter-spacing: -0.005em;
     margin: 0;
   }
 
-  /* The inset shadow draws the top and left edges and the offset shadow the
-     bottom and right, so each edge sits on the grid line itself. Each nav sets
-     its resting colors for its links to inherit, so hover always wins. */
-  a {
-    align-items: center;
-    background: var(--color-fill);
-    box-shadow:
-      inset 1px 1px var(--color-line),
-      1px 1px var(--color-line);
-    box-sizing: border-box;
+  h1 {
+    font-weight: 500;
+  }
+
+  header p {
     color: var(--color-text-subtle);
-    display: flex;
-    position: relative;
-    text-decoration: none;
-    transition:
-      background 0.15s,
-      box-shadow 0.15s,
-      color 0.15s;
   }
 
-  a:hover {
-    --color-fill: var(--color-fill-hover);
-    --color-line: var(--color-line-hover);
-    z-index: 1;
-  }
-
-  svg {
-    fill: currentColor;
-    flex-shrink: 0;
-  }
-
+  /* Name, description and arrow share columns across rows, so the
+     descriptions line up. */
   .projects {
-    --color-fill: var(--color-background);
+    display: grid;
+    grid-template-columns: 6.5rem 1fr auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .projects li {
+    border-block-start: 1px solid var(--color-line);
     display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: subgrid;
   }
 
-  .projects > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .projects li:last-child {
+    border-block-end: 1px solid var(--color-line);
   }
 
   .projects a {
-    height: calc(2 * var(--grid));
-    padding-inline: var(--grid);
+    align-items: baseline;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    padding-block: 0.875rem;
+    transition: opacity 0.2s var(--ease);
   }
 
-  .projects span {
-    color: var(--color-text);
+  .projects .name {
     font-weight: 500;
   }
 
+  .projects .description {
+    color: var(--color-text-subtle);
+    transition: color 0.2s var(--ease);
+  }
+
   .projects svg {
-    height: 22px;
-    margin-inline-start: auto;
-    padding-inline-start: var(--space-1);
-    transition: transform 0.15s;
-    width: 22px;
+    align-self: center;
+    color: var(--color-text-subtle);
+    fill: currentColor;
+    height: 14px;
+    margin-inline-start: 1rem;
+    transition:
+      color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+    width: 14px;
+  }
+
+  /* Hovering one row quiets the others. */
+  .projects:has(a:hover) a:not(:hover) {
+    opacity: 0.45;
+  }
+
+  .projects a:hover .description,
+  .projects a:hover svg {
+    color: var(--color-text);
   }
 
   .projects a:hover svg {
     transform: translate(2px, -2px);
   }
 
-  /* Each icon fills one grid cell and the cell only gets its edges on hover. */
-  .links {
-    --color-line: transparent;
-    align-self: end;
+  .elsewhere {
     display: flex;
-    grid-column: 2;
-    grid-row: 1;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
-  .links a {
-    height: var(--grid);
-    justify-content: center;
-    width: var(--grid);
+  .elsewhere a {
+    color: var(--color-text-subtle);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.25em;
+    transition:
+      color 0.2s var(--ease),
+      text-decoration-color 0.2s var(--ease);
   }
 
-  .links a:hover {
+  .elsewhere a:hover {
     color: var(--color-text);
+    text-decoration-color: var(--color-line);
   }
 
-  /* The edges sit on the cell's top and left pixels but just past its bottom
-     and right, so the nudge centers the icon between them. */
-  .links svg {
-    height: 15px;
-    margin: 1px 0 0 1px;
-    width: 15px;
-  }
-
-  /* Too narrow to share a row, so the title centers, the projects stack and
-     the icons go under them. Four cells is an even width, so centered they
-     stay on grid lines. */
-  @media (max-width: 420px) {
-    main {
-      grid-template-columns: 1fr;
-    }
-
-    h1 {
-      text-align: center;
-    }
-
+  /* Too narrow for a description column, so each one goes under its name. */
+  @media (max-width: 480px) {
     .projects {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr auto;
     }
 
-    .links {
-      grid-column: auto;
-      grid-row: auto;
-      justify-self: center;
+    .projects .name {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .projects .description {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .projects svg {
+      grid-column: 2;
+      grid-row: 1 / 3;
     }
   }
 
-  /* The cards rise in one after another, the links after the projects. */
-  h1,
-  nav > * {
-    animation: rise 0.5s ease-out backwards;
-    animation-delay: calc((var(--offset, 0) + var(--i, 0)) * 70ms);
+  /* The mark's letters fade in one by one, then the page rises in under them.
+     Fading only, since each letter's place is its own transform. */
+  .mark g,
+  .reveal {
+    animation: rise 0.6s var(--ease) backwards;
+    animation-delay: calc(var(--i) * 60ms);
   }
 
-  .links {
-    --offset: 4;
-  }
-
-  nav > :nth-child(1) {
-    --i: 1;
-  }
-
-  nav > :nth-child(2) {
-    --i: 2;
-  }
-
-  nav > :nth-child(3) {
-    --i: 3;
-  }
-
-  nav > :nth-child(4) {
-    --i: 4;
+  .mark g {
+    animation-name: appear;
   }
 
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(0.5rem);
+      transform: translateY(0.375rem);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
     }
   }
 
@@ -268,72 +237,152 @@
       d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"
     ></path>
   </symbol>
-  <symbol id="signal" viewBox="0 0 24 24">
-    <path
-      d="M12 0q-.934 0-1.83.139l.17 1.111a11 11 0 0 1 3.32 0l.172-1.111A12 12 0 0 0 12 0M9.152.34A12 12 0 0 0 5.77 1.742l.584.961a10.8 10.8 0 0 1 3.066-1.27zm5.696 0-.268 1.094a10.8 10.8 0 0 1 3.066 1.27l.584-.962A12 12 0 0 0 14.848.34M12 2.25a9.75 9.75 0 0 0-8.539 14.459c.074.134.1.292.064.441l-1.013 4.338 4.338-1.013a.62.62 0 0 1 .441.064A9.7 9.7 0 0 0 12 21.75c5.385 0 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25m-7.092.068a12 12 0 0 0-2.59 2.59l.909.664a11 11 0 0 1 2.345-2.345zm14.184 0-.664.909a11 11 0 0 1 2.345 2.345l.909-.664a12 12 0 0 0-2.59-2.59M1.742 5.77A12 12 0 0 0 .34 9.152l1.094.268a10.8 10.8 0 0 1 1.269-3.066zm20.516 0-.961.584a10.8 10.8 0 0 1 1.27 3.066l1.093-.268a12 12 0 0 0-1.402-3.383M.138 10.168A12 12 0 0 0 0 12q0 .934.139 1.83l1.111-.17A11 11 0 0 1 1.125 12q0-.848.125-1.66zm23.723.002-1.111.17q.125.812.125 1.66c0 .848-.042 1.12-.125 1.66l1.111.172a12.1 12.1 0 0 0 0-3.662M1.434 14.58l-1.094.268a12 12 0 0 0 .96 2.591l-.265 1.14 1.096.255.36-1.539-.188-.365a10.8 10.8 0 0 1-.87-2.35m21.133 0a10.8 10.8 0 0 1-1.27 3.067l.962.584a12 12 0 0 0 1.402-3.383zm-1.793 3.848a11 11 0 0 1-2.345 2.345l.664.909a12 12 0 0 0 2.59-2.59zm-19.959 1.1L.357 21.48a1.8 1.8 0 0 0 2.162 2.161l1.954-.455-.256-1.095-1.953.455a.675.675 0 0 1-.81-.81l.454-1.954zm16.832 1.769a10.8 10.8 0 0 1-3.066 1.27l.268 1.093a12 12 0 0 0 3.382-1.402zm-10.94.213-1.54.36.256 1.095 1.139-.266c.814.415 1.683.74 2.591.961l.268-1.094a10.8 10.8 0 0 1-2.35-.869zm3.634 1.24-.172 1.111a12.1 12.1 0 0 0 3.662 0l-.17-1.111q-.812.125-1.66.125a11 11 0 0 1-1.66-.125"
-    ></path>
-  </symbol>
-  <symbol id="github" viewBox="0 0 24 24">
-    <path
-      d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
-    ></path>
-  </symbol>
-  <symbol id="x" viewBox="0 0 24 24">
-    <path
-      d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"
-    ></path>
-  </symbol>
-  <!-- Phosphor draws inside a margin, so the view box crops it to match the
-       edge-to-edge Simple Icons marks. -->
-  <symbol id="linkedin" viewBox="24 24 208 208">
-    <path
-      d="M216,24H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V40A16,16,0,0,0,216,24ZM96,176a8,8,0,0,1-16,0V112a8,8,0,0,1,16,0ZM88,96a12,12,0,1,1,12-12A12,12,0,0,1,88,96Zm96,80a8,8,0,0,1-16,0V140a20,20,0,0,0-40,0v36a8,8,0,0,1-16,0V112a8,8,0,0,1,15.79-1.78A36,36,0,0,1,184,140Z"
-    ></path>
-  </symbol>
 </svg>
 
 <main>
-  <h1>Hey, I&rsquo;m Cade. I design &amp;<br />build digital products.</h1>
+  <!-- "cade" two letters to a row, drawn like the logo from
+       scripts/render-brand.ts: each cell clips its strokes square. The script
+       below draws the rest of the alphabet the same way. -->
+  <svg
+    class="mark"
+    viewBox="0 0 62 62"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="6.3"
+    aria-label="cade"
+    role="img"
+  >
+    <clipPath id="cell"><rect width="28" height="28" /></clipPath>
+    <g clip-path="url(#cell)" style="--i: 0">
+      <path d="M32 3.15H3.15V24.85H32" />
+    </g>
+    <g transform="translate(34 0)" clip-path="url(#cell)" style="--i: 1">
+      <path d="M-4 3.15H24.85V32M24.85 14H3.15V24.85H24.85" />
+    </g>
+    <g transform="translate(0 34)" clip-path="url(#cell)" style="--i: 2">
+      <path d="M24.85 -4V32M24.85 11H3.15V24.85H24.85" />
+    </g>
+    <g transform="translate(34 34)" clip-path="url(#cell)" style="--i: 3">
+      <path d="M32 24.85H3.15V3.15H24.85V14H3.15" />
+    </g>
+  </svg>
 
-  <nav class="projects">
-    <a href="https://llog.app">
-      <span>llog.app</span>
-      <svg><use href="#arrow" /></svg>
-    </a>
-    <a href="https://geoparse.ai">
-      <span>geoparse.ai</span>
-      <svg><use href="#arrow" /></svg>
-    </a>
-    <a href="https://stitchstudio.ai">
-      <span>stitchstudio.ai</span>
-      <svg><use href="#arrow" /></svg>
-    </a>
-    <a href="https://541.ski">
-      <span>541.ski</span>
-      <svg><use href="#arrow" /></svg>
-    </a>
-  </nav>
+  <header>
+    <h1 class="reveal" style="--i: 4">Hey, I&rsquo;m Cade.</h1>
+    <p class="reveal" style="--i: 5">I design &amp; build digital products.</p>
+  </header>
 
-  <nav class="links">
-    <a
-      aria-label="Signal"
-      href="https://signal.me/#eu/k0wbY0eeLzzn1GLkJJ3SXYeL23J7XTuOs5zm0BEU-kOJgO1Sl3pDOLc5pKuFb86I"
-      title="Signal"
-    >
-      <svg><use href="#signal" /></svg>
-    </a>
-    <a aria-label="GitHub" href="https://github.com/xvvvyz" title="GitHub">
-      <svg><use href="#github" /></svg>
-    </a>
-    <a aria-label="X" href="https://x.com/xvvvyz" title="X">
-      <svg><use href="#x" /></svg>
-    </a>
-    <a
-      aria-label="LinkedIn"
-      href="https://linkedin.com/in/xvvvyz/"
-      title="LinkedIn"
-    >
-      <svg><use href="#linkedin" /></svg>
-    </a>
-  </nav>
+  <ul class="projects reveal" style="--i: 7">
+    <li>
+      <a href="https://llog.app">
+        <span class="name">llog</span>
+        <span class="description">Collaborative progress logs</span>
+        <svg aria-hidden="true"><use href="#arrow" /></svg>
+      </a>
+    </li>
+    <li>
+      <a href="https://geoparse.ai">
+        <span class="name">Geoparse</span>
+        <span class="description">Environmental site assessments</span>
+        <svg aria-hidden="true"><use href="#arrow" /></svg>
+      </a>
+    </li>
+    <li>
+      <a href="https://stitchstudio.ai">
+        <span class="name">Stitch</span>
+        <span class="description">AI for insurance operations</span>
+        <svg aria-hidden="true"><use href="#arrow" /></svg>
+      </a>
+    </li>
+    <li>
+      <a href="https://541.ski">
+        <span class="name">541</span>
+        <span class="description">The only ski you need</span>
+        <svg aria-hidden="true"><use href="#arrow" /></svg>
+      </a>
+    </li>
+  </ul>
+
+  <ul class="elsewhere reveal" style="--i: 9">
+    <li>
+      <a
+        href="https://signal.me/#eu/k0wbY0eeLzzn1GLkJJ3SXYeL23J7XTuOs5zm0BEU-kOJgO1Sl3pDOLc5pKuFb86I"
+        >Signal</a
+      >
+    </li>
+    <li><a href="https://github.com/xvvvyz">GitHub</a></li>
+    <li><a href="https://x.com/xvvvyz">X</a></li>
+    <li><a href="https://linkedin.com/in/xvvvyz/">LinkedIn</a></li>
+  </ul>
 </main>
+
+<script type="module">
+  // Every letter in a 28 unit cell from straight strokes 6.3 wide, like the
+  // logo: centered on 3.15 a stroke sits flush with a cell edge, and strokes
+  // that run past the cell are cut square by it.
+  const GLYPHS = {
+    a: "M-4 3.15H24.85V32M24.85 14H3.15V24.85H24.85",
+    b: "M3.15 -4V32M3.15 11H24.85V24.85H3.15",
+    c: "M32 3.15H3.15V24.85H32",
+    d: "M24.85 -4V32M24.85 11H3.15V24.85H24.85",
+    e: "M32 24.85H3.15V3.15H24.85V14H3.15",
+    f: "M9.45 32V3.15H32M-4 14H24.85",
+    g: "M24.85 -4V24.85H-4M24.85 3.15H3.15V15.75H24.85",
+    h: "M3.15 -4V32M3.15 11H24.85V32",
+    i: "M14 -4V5.5M14 11.5V32",
+    j: "M20.5 -4V5.5M20.5 11.5V24.85H-4",
+    k: "M3.15 -4V32M3 21L28 -4M12 12L32 32",
+    l: "M9.45 -4V24.85H32",
+    m: "M3.15 32V3.15H24.85V32M14 3.15V32",
+    n: "M3.15 32V3.15H24.85V32",
+    o: "M3.15 3.15H24.85V24.85H3.15Z",
+    p: "M3.15 32V3.15H24.85V17H3.15",
+    q: "M24.85 32V3.15H3.15V17H24.85",
+    r: "M3.15 32V3.15H24.85V10",
+    s: "M32 3.15H3.15V14H24.85V24.85H-4",
+    t: "M9.45 -4V24.85H32M-4 9.45H24.85",
+    u: "M3.15 -4V24.85H24.85V-4",
+    v: "M-2 -4L16 32M30 -4L12 32",
+    w: "M3.15 -4V24.85H24.85V-4M14 -4V24.85",
+    x: "M-4 -4L32 32M32 -4L-4 32",
+    y: "M-4 -4L14 14M32 -4L-4 32",
+    z: "M-4 3.15H32M-4 24.85H32M37 -6L-9 34",
+  };
+
+  // Each letter of "xvyz" is 21 past the same letter of "cade", so stepping
+  // all four together turns one word into the other.
+  const WORD = "cade";
+  const STEPS = 21;
+  const HOLD = 3000;
+
+  const LETTERS = Object.keys(GLYPHS);
+  const paths = document.querySelectorAll(".mark path");
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function draw(offset) {
+    paths.forEach((path, index) => {
+      const letter = LETTERS[(LETTERS.indexOf(WORD[index]) + offset) % 26];
+      path.setAttribute("d", GLYPHS[letter]);
+    });
+  }
+
+  // Slow at both ends and quick through the middle, like a reel settling.
+  async function turn(from, to) {
+    const direction = Math.sign(to - from);
+
+    for (let step = 1; step <= STEPS; step++) {
+      draw(from + direction * step);
+      const t = (step - (STEPS + 1) / 2) / ((STEPS - 1) / 2);
+      await sleep(28 + 100 * t * t);
+    }
+  }
+
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (;;) {
+      await sleep(HOLD);
+      await turn(0, STEPS);
+      await sleep(HOLD);
+      await turn(STEPS, 0);
+    }
+  }
+</script>
