@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "brand": "bun scripts/render-brand.ts",
     "deploy": "wrangler deploy",
     "dev": "wrangler dev --ip 0.0.0.0 --port 3000 --live-reload",
     "format": "prettier --write ."
@@ -12,5 +13,8 @@
     "prettier-plugin-organize-imports": "^4.3.0",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "wrangler": "^4.83.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
   }
 }
