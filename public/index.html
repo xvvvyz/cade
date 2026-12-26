@@ -147,17 +147,20 @@
       }
 
       body {
-        --gutter: round(clamp(1rem, 2.2vw, 2.25rem), 1px);
+        --gutter: round(clamp(1.25rem, 2.2vw, 2.25rem), 1px);
+        --above: clamp(2.5rem, 5.5vw, 5rem);
+        --below: clamp(1.75rem, 3vw, 3rem);
         -webkit-font-smoothing: antialiased;
         background: var(--bg);
         color: var(--ink);
-        display: flex;
-        flex-direction: column;
+        display: grid;
         font:
-          500 clamp(1rem, 0.75rem + 0.3vw, 1.25rem) / 1.35 "Helvetica Neue",
+          500 clamp(1.0625rem, 0.95rem + 0.3vw, 1.375rem) / 1.35
+            "Helvetica Neue",
           Helvetica,
           Arial,
           sans-serif;
+        grid-template: "intro" auto "list" 1fr "links" auto / 1fr;
         margin: 0;
         min-height: 100svh;
       }
@@ -167,66 +170,54 @@
         text-decoration: none;
       }
 
-      /* All text is trimmed to its letters, so every space around it is true. */
+      /* All text is one size, the drawn names being the other, and is trimmed to
+         its letters, so every space around it is true. */
       header {
-        align-items: last baseline;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 2rem;
-        justify-content: space-between;
-        padding: var(--gutter) var(--gutter) calc(var(--gutter) * 1.25);
+        align-content: end;
+        grid-area: intro;
+        padding: var(--above) var(--gutter) var(--below);
+        text-box: trim-both cap alphabetic;
       }
 
       h1,
       header p {
-        /* Shrinks on a narrow phone to keep each sentence on one line. */
-        font-size: min(
-          (100vw - 2 * var(--gutter)) / 14.6,
-          clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem)
-        );
-        font-weight: 500;
-        letter-spacing: -0.025em;
-        line-height: 1.15;
+        font: inherit;
         margin: 0;
-        white-space: nowrap;
-      }
-
-      h1 {
-        text-box: trim-start cap alphabetic;
       }
 
       header p {
         color: var(--soft);
-        text-box: trim-end cap alphabetic;
       }
 
-      /* Padded to a finger's height, which the margin takes back, but for what
-         holds it off the text when it wraps under it. */
       nav {
         display: flex;
-        gap: 1.5em;
-        margin-block: 0.5rem -0.875rem;
+        grid-area: links;
       }
 
       nav a {
-        padding-block: 0.875rem;
         text-box: trim-both cap alphabetic;
-        transition: opacity 0.2s;
+        transition:
+          background 0.15s,
+          color 0.15s;
       }
 
-      nav:has(a:hover) a:not(:hover) {
-        opacity: 0.45;
+      nav a:is(:active, :focus-visible) {
+        background: var(--ink);
+        color: var(--bg);
+        outline: none;
       }
 
-      nav a:focus-visible {
-        border-radius: 2px;
-        outline: 2px solid;
-        outline-offset: 2px;
+      /* Not on touch screens, where a tap would leave it on. */
+      @media (hover: hover) {
+        nav a:hover {
+          background: var(--ink);
+          color: var(--bg);
+        }
       }
 
       main {
-        flex: 1;
-        min-height: 31rem;
+        grid-area: list;
+        min-height: 30rem;
         position: relative;
       }
 
@@ -296,32 +287,64 @@
         color: inherit;
       }
 
-      /* Wide enough for one line, with the text on the letters' baseline. The
-         script's `oneLine` is the same width. */
-      @media (min-width: 44rem) {
+      /* Too narrow for them beside the intro, the links are a line under the list. */
+      @media (width < 44rem) {
+        nav {
+          box-shadow: inset 0 1px var(--line);
+          min-height: 3.5rem;
+          padding-inline: calc(var(--gutter) - 0.75rem);
+        }
+
+        nav a {
+          align-content: center;
+          padding-inline: 0.75rem;
+          text-decoration: underline 1px;
+          text-underline-offset: 0.2em;
+        }
+      }
+
+      /* Wide enough for one line, with the text on the letters' baseline, and the
+         links as cells beside the intro. The script's `oneLine` is the same width. */
+      @media (width >= 44rem) {
+        body {
+          grid-template: "intro links" auto "list list" 1fr / 1fr auto;
+        }
+
+        nav a {
+          align-content: end;
+          box-shadow: inset 1px 0 var(--line);
+          padding: var(--above) var(--gutter) var(--below);
+        }
+
         .list a {
           align-items: end;
           grid-template-columns: 1fr auto;
+        }
+      }
+
+      /* Wide enough for the intro to be one line too. */
+      @media (width >= 50rem) {
+        h1,
+        header p {
+          display: inline;
         }
       }
     </style>
   </head>
   <body>
     <header>
-      <div>
-        <h1>Hey, I’m Cade.</h1>
-        <p>I design &amp; build digital products.</p>
-      </div>
-      <nav aria-label="Elsewhere">
-        <a
-          href="https://signal.me/#eu/k0wbY0eeLzzn1GLkJJ3SXYeL23J7XTuOs5zm0BEU-kOJgO1Sl3pDOLc5pKuFb86I"
-          >Signal</a
-        >
-        <a href="https://github.com/xvvvyz">GitHub</a>
-        <a href="https://x.com/xvvvyz">X</a>
-        <a href="https://linkedin.com/in/xvvvyz/">LinkedIn</a>
-      </nav>
+      <h1>Hey, I’m Cade.</h1>
+      <p>I design &amp; build digital products.</p>
     </header>
+    <nav aria-label="Elsewhere">
+      <a
+        href="https://signal.me/#eu/k0wbY0eeLzzn1GLkJJ3SXYeL23J7XTuOs5zm0BEU-kOJgO1Sl3pDOLc5pKuFb86I"
+        >Signal</a
+      >
+      <a href="https://github.com/xvvvyz">GitHub</a>
+      <a href="https://x.com/xvvvyz">X</a>
+      <a href="https://linkedin.com/in/xvvvyz/">LinkedIn</a>
+    </nav>
     <main>
       <div class="list">
         <a href="https://keptnew.com" style="--fill: #f04a1d; --text: #120603"
@@ -388,12 +411,11 @@
       const STROKE = 6.3 / 28;
       const GAP = 0.15;
 
-      // How hard the window is pulled: by the pointer, and when left alone.
-      const QUICK = 16;
-      const SLOW = 7;
+      // How hard the window is pulled to where it is going.
+      const PULL = 16;
 
       const still = matchMedia("(prefers-reduced-motion: reduce)");
-      const oneLine = matchMedia("(min-width: 44rem)");
+      const oneLine = matchMedia("(width >= 44rem)");
       const header = document.querySelector("header");
       const list = document.querySelector(".list");
       const rows = [...list.children];
@@ -456,7 +478,7 @@
       let edges = [];
 
       function layout() {
-        // Whole pixels all the way down: the header, then every row.
+        // Whole pixels all the way down: the intro, then every row.
         header.style.minHeight = "";
         header.style.minHeight =
           Math.ceil(header.getBoundingClientRect().height) + "px";
@@ -489,40 +511,37 @@
         move();
       }
 
-      // The window: the row it is on, which can go past the last one, as what
-      // leaves the bottom comes in at the top; and how far it is open, from 0
-      // to 1. It starts closed, a row before the first. It opens from, and
-      // closes to, the hinge, a place down the row.
-      const row = { at: -1, speed: 0, to: -1 };
+      // The window: the row it is on, and how far it is open, from 0 to 1. It
+      // opens from, and closes to, the hinge, a place down the row.
+      const row = { at: 0, speed: 0, to: 0 };
       const open = { at: 0, speed: 0, to: 0 };
       let hinge = 0;
-      let pull = 0;
       let last = 0;
       let frame = 0;
-      let timer;
-
-      const wrap = (v) => ((v % count) + count) % count;
 
       function move() {
+        // Closed as the styles have it, or a sliver could show where edges round.
+        if (open.at === 0) {
+          lit.style.clipPath = "";
+          return;
+        }
         const y = (v) => {
           const i = Math.min(Math.floor(v), count - 1);
           return edges[i] + (edges[i + 1] - edges[i]) * (v - i);
         };
-        const from = wrap(row.at + hinge * (1 - open.at));
-        const top = y(from);
-        const end = y(Math.min(from + open.at, count));
-        const over = y(Math.max(from + open.at - count, 0));
-        lit.style.clipPath = `polygon(0 ${top}px, 100% ${top}px, 100% ${end}px, 0 ${end}px, 0 0, 100% 0, 100% ${over}px, 0 ${over}px)`;
+        const from = row.at + hinge * (1 - open.at);
+        const under = edges[count] - y(from + open.at);
+        lit.style.clipPath = `inset(${y(from)}px 0 ${under}px)`;
       }
 
       // Springs that never overshoot, so a new row can take over halfway. Says
       // whether it is still moving.
       function spring(value, dt) {
         const off = value.at - value.to;
-        const carry = (value.speed + pull * off) * dt;
-        const fade = Math.exp(-pull * dt);
+        const carry = (value.speed + PULL * off) * dt;
+        const fade = Math.exp(-PULL * dt);
         value.at = value.to + (off + carry) * fade;
-        value.speed = (value.speed - pull * carry) * fade;
+        value.speed = (value.speed - PULL * carry) * fade;
         const moving =
           !still.matches &&
           (Math.abs(value.at - value.to) >= 0.001 ||
@@ -542,42 +561,29 @@
         frame = moving ? requestAnimationFrame(step) : 0;
       }
 
-      function go(strength) {
-        pull = strength;
+      function go() {
         if (frame) return;
         last = performance.now();
         frame = requestAnimationFrame(step);
       }
 
-      // Slides to a row the short way around, or opens on it if closed.
-      function show(i, strength, from = 0) {
+      // Slides to a row, or opens on it if closed.
+      function show(i, from = 0) {
         if (open.at < 0.01) {
-          row.at = row.to = i;
+          row.at = i;
           row.speed = 0;
           hinge = from;
-        } else {
-          const away = wrap(i - row.at);
-          row.to = row.at + (away > count / 2 ? away - count : away);
         }
+        row.to = i;
         open.to = 1;
-        go(strength);
+        go();
       }
 
       function hide(to = 1) {
         // Moving the hinge of a window that is part open would make it jump.
         if (open.at > 0.99) hinge = to;
         open.to = 0;
-        go(QUICK);
-      }
-
-      // Left alone, each row has its turn.
-      function idle() {
-        clearTimeout(timer);
-        if (still.matches) return;
-        timer = setTimeout(() => {
-          show(wrap(Math.round(row.to) + 1), SLOW);
-          idle();
-        }, 3500);
+        go();
       }
 
       // How far down a row the pointer is, from 0 to 1.
@@ -586,28 +592,23 @@
         return Math.min(Math.max((event.clientY - top) / height, 0), 1);
       };
 
+      // The color goes when the pointer or the focus does, unless the focus is
+      // still on a row.
+      function leave(to) {
+        const focused = rows.indexOf(list.querySelector(":focus-visible"));
+        if (focused < 0) hide(to);
+        else show(focused);
+      }
+
       rows.forEach((link, i) => {
-        const point = (from) => {
-          clearTimeout(timer);
-          show(i, QUICK, from);
-        };
-        // The color goes when the pointer or the focus does, unless the focus
-        // is still on a row.
-        const leave = (to) => {
-          const focused = rows.indexOf(list.querySelector(":focus-visible"));
-          if (focused >= 0) return show(focused, QUICK);
-          hide(to);
-          idle();
-        };
-        link.addEventListener("pointerenter", (e) => point(down(link, e)));
+        link.addEventListener("pointerenter", (e) => show(i, down(link, e)));
         link.addEventListener("pointerleave", (e) => leave(down(link, e)));
-        link.addEventListener("focus", () => point());
+        link.addEventListener("focus", () => show(i));
         link.addEventListener("blur", () => leave());
       });
 
       addEventListener("resize", layout);
       layout();
-      idle();
     </script>
   </body>
 </html>
