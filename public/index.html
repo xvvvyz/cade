@@ -1,425 +1,613 @@
 <!doctype html>
-<meta charset="utf-8" />
-<meta name="color-scheme" content="dark light" />
-<meta name="robots" content="noindex" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>cade (@xvvvyz)</title>
-<link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="theme-color"
+      content="#e8e8e8"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111111"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>cade (@xvvvyz)</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href="https://cade.me/" />
+    <meta name="description" content="I design &amp; build digital products." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="cade.me" />
+    <meta property="og:title" content="Hey, I’m Cade." />
+    <meta
+      property="og:description"
+      content="I design &amp; build digital products."
+    />
+    <meta property="og:url" content="https://cade.me/" />
+    <meta property="og:image" content="https://cade.me/card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The word cade in block letters, beside Keptnew, Cue, Geoparse, llog, Stitch and 541, each in its own colors"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@xvvvyz" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://cade.me/#website",
+            "url": "https://cade.me/",
+            "name": "Cade",
+            "publisher": {
+              "@id": "https://cade.me/#cade"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://cade.me/#page",
+            "url": "https://cade.me/",
+            "name": "cade (@xvvvyz)",
+            "isPartOf": {
+              "@id": "https://cade.me/#website"
+            },
+            "primaryImageOfPage": "https://cade.me/card.png",
+            "mainEntity": {
+              "@id": "https://cade.me/#cade"
+            },
+            "hasPart": {
+              "@id": "https://cade.me/#products"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://cade.me/#cade",
+            "name": "Cade",
+            "alternateName": "xvvvyz",
+            "description": "I design & build digital products.",
+            "url": "https://cade.me/",
+            "sameAs": [
+              "https://github.com/xvvvyz",
+              "https://x.com/xvvvyz",
+              "https://linkedin.com/in/xvvvyz/"
+            ]
+          },
+          {
+            "@type": "ItemList",
+            "@id": "https://cade.me/#products",
+            "name": "Products",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Keptnew",
+                "description": "Your website, kept new",
+                "url": "https://keptnew.com"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Cue",
+                "description": "One thing at a time",
+                "url": "https://cuefor.me"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Geoparse",
+                "description": "Environmental site assessments",
+                "url": "https://geoparse.ai"
+              },
+              {
+                "@type": "ListItem",
+                "position": 4,
+                "name": "llog",
+                "description": "Collaborative progress logs",
+                "url": "https://llog.app"
+              },
+              {
+                "@type": "ListItem",
+                "position": 5,
+                "name": "Stitch",
+                "description": "AI for insurance operations",
+                "url": "https://stitchstudio.ai"
+              },
+              {
+                "@type": "ListItem",
+                "position": 6,
+                "name": "541",
+                "description": "The only ski you need",
+                "url": "https://541.ski"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      /* scripts/render-brand.ts and scripts/render-card.ts draw in the light
+         theme's colors. */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#e8e8e8, #111);
+        --ink: light-dark(#111, #e8e8e8);
+        --soft: light-dark(#5a5a5a, #9a9a9a);
+        --line: color-mix(in srgb, var(--ink) 14%, transparent);
+      }
 
-<style>
-  /* scripts/render-brand.ts and scripts/render-favicon.ts draw in the light
-     theme's colors. */
-  :root {
-    --color-background: #111;
-    --color-text-subtle: #8a8a8a;
-    --color-text: #ddd;
-    --color-line: color-mix(in srgb, var(--color-text) 12%, transparent);
-    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
 
-  @media (prefers-color-scheme: light) {
-    :root {
-      --color-background: #e8e8e8;
-      --color-text-subtle: #606060;
-      --color-text: #111;
-    }
-  }
+      body {
+        --gutter: round(clamp(1rem, 2.2vw, 2.25rem), 1px);
+        -webkit-font-smoothing: antialiased;
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        font:
+          500 clamp(1rem, 0.75rem + 0.3vw, 1.25rem) / 1.35 "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+        margin: 0;
+        min-height: 100svh;
+      }
 
-  html {
-    -webkit-font-smoothing: antialiased;
-    background-color: var(--color-background);
-    color: var(--color-text);
-    font-family:
-      -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
-  }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
 
-  body {
-    display: flex;
-    margin: 0;
-    min-height: 100dvh;
-  }
+      /* All text is trimmed to its letters, so every space around it is true. */
+      header {
+        align-items: last baseline;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 2rem;
+        justify-content: space-between;
+        padding: var(--gutter) var(--gutter) calc(var(--gutter) * 1.25);
+      }
 
-  /* Auto margins center main both ways, and drop to nothing when it is
-     taller than the screen, so it scrolls instead of being cut off. */
-  main {
-    --gutter: 1.5rem;
-    box-sizing: border-box;
-    display: grid;
-    gap: 2.5rem;
-    grid-template-columns: minmax(0, 36rem);
-    margin: auto;
-    padding: var(--gutter);
-  }
+      h1,
+      header p {
+        /* Shrinks on a narrow phone to keep each sentence on one line. */
+        font-size: min(
+          (100vw - 2 * var(--gutter)) / 14.6,
+          clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem)
+        );
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
+        margin: 0;
+        white-space: nowrap;
+      }
 
-  .text {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-    justify-content: space-between;
-  }
+      h1 {
+        text-box: trim-start cap alphabetic;
+      }
 
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
+      header p {
+        color: var(--soft);
+        text-box: trim-end cap alphabetic;
+      }
 
-  a {
-    color: inherit;
-    text-decoration: none;
-    transition: opacity 0.2s var(--ease);
-  }
+      /* Padded to a finger's height, which the margin takes back, but for what
+         holds it off the text when it wraps under it. */
+      nav {
+        display: flex;
+        gap: 1.5em;
+        margin-block: 0.5rem -0.875rem;
+      }
 
-  /* Hovering one link quiets the others in its list. */
-  ul:has(a:hover) a:not(:hover) {
-    opacity: 0.45;
-  }
+      nav a {
+        padding-block: 0.875rem;
+        text-box: trim-both cap alphabetic;
+        transition: opacity 0.2s;
+      }
 
-  a:focus-visible {
-    border-radius: 2px;
-    outline: 1px solid var(--color-text);
-    outline-offset: 4px;
-  }
+      nav:has(a:hover) a:not(:hover) {
+        opacity: 0.45;
+      }
 
-  /* As big as it can be with the text still on the same screen. Whole steps of
-     31px, half the mark's units, put every cell's edges on whole pixels. */
-  .mark {
-    aspect-ratio: 1;
-    display: block;
-    width: round(down, clamp(10rem, 100svh - 36.5rem, 100%), 31px);
-  }
+      nav a:focus-visible {
+        border-radius: 2px;
+        outline: 2px solid;
+        outline-offset: 2px;
+      }
 
-  /* The page's large text; everything else is the small size. */
-  header > *,
-  .projects .name,
-  .elsewhere a {
-    font-size: min(6.25vw, clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem));
-    font-weight: 500;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    margin: 0;
-    text-wrap: balance;
-  }
+      main {
+        flex: 1;
+        min-height: 31rem;
+        position: relative;
+      }
 
-  /* The capitals start level with the top of the mark. */
-  h1 {
-    text-box: trim-start cap alphabetic;
-  }
+      .list {
+        display: flex;
+        flex-direction: column;
+        inset: 0;
+        position: absolute;
+      }
 
-  header p {
-    color: var(--color-text-subtle);
-  }
+      /* The script sets --top, which puts what is in the row in the middle of it. */
+      .list a {
+        align-content: start;
+        box-shadow: inset 0 1px var(--line);
+        display: grid;
+        flex: 1 0 0;
+        gap: 0.75rem 1rem;
+        min-height: 0;
+        overflow: hidden;
+        padding: var(--top, 1.5rem) var(--gutter) 0;
+      }
 
-  .projects li {
-    border-block-end: 1px solid var(--color-line);
-  }
+      /* The band of color shows where the focus is. */
+      .list a:focus-visible {
+        outline: none;
+      }
 
-  .projects a {
-    align-items: baseline;
-    display: flex;
-    gap: 1rem;
-    justify-content: space-between;
-    padding-block: 1.375rem;
-  }
+      .list svg {
+        display: block;
+        fill: none;
+        stroke: currentColor;
+      }
 
-  /* Trimmed to the letters, so they sit midway between the lines. */
-  .projects span {
-    text-box: trim-both cap alphabetic;
-  }
+      .list svg svg {
+        overflow: hidden;
+      }
 
-  .projects .description {
-    color: var(--color-text-subtle);
-    transition: color 0.2s var(--ease);
-  }
+      /* The name is drawn, so its text is only for those who can't see it. */
+      .list svg + b {
+        clip-path: inset(50%);
+        height: 1px;
+        overflow: hidden;
+        position: absolute;
+        width: 1px;
+      }
 
-  .projects a:hover .description {
-    color: var(--color-text);
-  }
+      .list span {
+        color: var(--soft);
+        text-box: trim-both cap alphabetic;
+        white-space: nowrap;
+      }
 
-  /* Spread from one end of the lines above to the other. */
-  .elsewhere {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1rem;
-    justify-content: space-between;
-    margin: -0.75rem 0 -1rem;
-  }
+      /* The same list in color, laid over the first and seen through a window one
+         row tall, which the script moves. */
+      .lit {
+        clip-path: inset(0 0 100%);
+        pointer-events: none;
+      }
 
-  /* Padded to a finger's height, which the list's margin takes back. With the
-     space under the baseline trimmed, the words stand level with the bottom of
-     the mark. */
-  .elsewhere a {
-    display: block;
-    padding-block: 0.75rem 1rem;
-    text-box: trim-end cap alphabetic;
-  }
+      .lit a {
+        background: var(--fill);
+        box-shadow: none;
+        color: var(--text);
+      }
 
-  /* Too narrow for both on a line, so each description goes under its name. */
-  @media (max-width: 480px) {
-    .projects a {
-      flex-direction: column;
-    }
-  }
+      .lit span {
+        color: inherit;
+      }
 
-  /* Side by side: the mark takes half the screen, and the text runs from its
-     top edge to its bottom one. */
-  @media (min-width: 60rem) {
-    main {
-      --gutter: clamp(2.5rem, 4vw, 5rem);
-      gap: var(--gutter);
-      grid-template-columns: auto minmax(0, 40rem);
-    }
-
-    .text {
-      gap: 1.25rem;
-    }
-
-    .mark {
-      width: round(
-        down,
-        clamp(
-          26rem,
-          min(50vw - 1.5 * var(--gutter), 100svh - 2 * var(--gutter)),
-          50rem
-        ),
-        31px
-      );
-    }
-  }
-
-  /* The mark's letters fade in one by one, then the page rises in under them.
-     Fading only, since each letter's place is its own transform. */
-  .mark g,
-  .reveal {
-    animation: rise 0.6s var(--ease) backwards;
-    animation-delay: calc(var(--i) * 60ms);
-  }
-
-  .mark g {
-    animation-name: appear;
-  }
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(0.375rem);
-    }
-  }
-
-  @keyframes appear {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      animation: none !important;
-      transition: none !important;
-    }
-  }
-</style>
-
-<main>
-  <!-- "cade" two letters to a row, drawn like the logo from
-       scripts/render-brand.ts: each cell clips its strokes square. The script
-       below draws the rest of the alphabet the same way. -->
-  <svg
-    class="mark"
-    viewBox="0 0 62 62"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="6.3"
-    aria-label="cade"
-    role="img"
-  >
-    <clipPath id="cell"><rect width="28" height="28" /></clipPath>
-    <g clip-path="url(#cell)" style="--i: 0">
-      <path d="M32 3.15H3.15V24.85H32" />
-    </g>
-    <g transform="translate(34 0)" clip-path="url(#cell)" style="--i: 1">
-      <path d="M-4 3.15H24.85V32M24.85 14H3.15V24.85H24.85" />
-    </g>
-    <g transform="translate(0 34)" clip-path="url(#cell)" style="--i: 2">
-      <path d="M24.85 -4V32M24.85 11H3.15V24.85H24.85" />
-    </g>
-    <g transform="translate(34 34)" clip-path="url(#cell)" style="--i: 3">
-      <path d="M32 24.85H3.15V3.15H24.85V14H3.15" />
-    </g>
-  </svg>
-
-  <div class="text">
+      /* Wide enough for one line, with the text on the letters' baseline. The
+         script's `oneLine` is the same width. */
+      @media (min-width: 44rem) {
+        .list a {
+          align-items: end;
+          grid-template-columns: 1fr auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
     <header>
-      <h1 class="reveal" style="--i: 4">Hey, I&rsquo;m Cade.</h1>
-      <p class="reveal" style="--i: 5">
-        I design &amp; build digital products.
-      </p>
-    </header>
-
-    <ul class="projects reveal" style="--i: 7">
-      <li>
-        <a href="https://llog.app">
-          <span class="name">llog</span>
-          <span class="description">Collaborative progress logs</span>
-        </a>
-      </li>
-      <li>
-        <a href="https://geoparse.ai">
-          <span class="name">Geoparse</span>
-          <span class="description">Environmental site assessments</span>
-        </a>
-      </li>
-      <li>
-        <a href="https://stitchstudio.ai">
-          <span class="name">Stitch</span>
-          <span class="description">AI for insurance operations</span>
-        </a>
-      </li>
-      <li>
-        <a href="https://541.ski" data-word="541/">
-          <span class="name">541</span>
-          <span class="description">The only ski you need</span>
-        </a>
-      </li>
-    </ul>
-
-    <ul class="elsewhere reveal" style="--i: 9">
-      <li>
+      <div>
+        <h1>Hey, I’m Cade.</h1>
+        <p>I design &amp; build digital products.</p>
+      </div>
+      <nav aria-label="Elsewhere">
         <a
           href="https://signal.me/#eu/k0wbY0eeLzzn1GLkJJ3SXYeL23J7XTuOs5zm0BEU-kOJgO1Sl3pDOLc5pKuFb86I"
           >Signal</a
         >
-      </li>
-      <li><a href="https://github.com/xvvvyz">GitHub</a></li>
-      <li><a href="https://x.com/xvvvyz">X</a></li>
-      <li><a href="https://linkedin.com/in/xvvvyz/">LinkedIn</a></li>
-    </ul>
-  </div>
-</main>
+        <a href="https://github.com/xvvvyz">GitHub</a>
+        <a href="https://x.com/xvvvyz">X</a>
+        <a href="https://linkedin.com/in/xvvvyz/">LinkedIn</a>
+      </nav>
+    </header>
+    <main>
+      <div class="list">
+        <a href="https://keptnew.com" style="--fill: #f04a1d; --text: #120603"
+          ><b>Keptnew</b> <span>Your website, kept new</span></a
+        >
+        <a href="https://cuefor.me" style="--fill: #ffbd6b; --text: #8c1745"
+          ><b>Cue</b> <span>One thing at a time</span></a
+        >
+        <a href="https://geoparse.ai" style="--fill: #12293f; --text: #a9d0f2"
+          ><b>Geoparse</b> <span>Environmental site assessments</span></a
+        >
+        <a href="https://llog.app" style="--fill: #b5a9f5; --text: #241a5c"
+          ><b>llog</b> <span>Collaborative progress logs</span></a
+        >
+        <a
+          href="https://stitchstudio.ai"
+          style="--fill: #3a33ee; --text: #f5f3ee"
+          ><b>Stitch</b> <span>AI for insurance operations</span></a
+        >
+        <a href="https://541.ski" style="--fill: #a8063a; --text: #f6e9ec"
+          ><b>541</b> <span>The only ski you need</span></a
+        >
+      </div>
+    </main>
+    <script type="module">
+      // The letters these names need, drawn like the logo in a 28 unit cell from
+      // straight strokes 6.3 wide: centered on 3.15 a stroke sits flush with a cell
+      // edge, and strokes that run past the cell are cut square by it.
+      const GLYPHS = {
+        1: "M-4 3.15H14V32M-4 24.85H32",
+        4: "M3.15 -4V17H24.85M24.85 -4V32",
+        5: "M32 3.15H3.15V14H24.85V24.85H-4",
+        a: "M-4 3.15H24.85V32M24.85 14H3.15V24.85H24.85",
+        c: "M32 3.15H3.15V24.85H32",
+        e: "M32 24.85H3.15V3.15H24.85V14H3.15",
+        g: "M24.85 -4V24.85H-4M24.85 3.15H3.15V14H24.85",
+        h: "M3.15 -4V32M3.15 11H24.85V32",
+        i: "M14 -4V6.3M-4 14H14V24.85M-4 24.85H32",
+        k: "M3.15 -4V32M3 21L28 -4M12 12L32 32",
+        l: "M3.15 -4V24.85H32",
+        n: "M3.15 32V3.15H24.85V32",
+        o: "M3.15 3.15H24.85V24.85H3.15Z",
+        p: "M3.15 32V3.15H24.85V17H3.15",
+        r: "M3.15 32V3.15H24.85V10",
+        s: "M32 3.15H3.15V14H24.85V24.85H-4",
+        t: "M9.45 -4V24.85H32M-4 9.45H32",
+        u: "M3.15 -4V24.85H24.85V-4",
+        w: "M3.15 -4V24.85H24.85V-4M14 -4V24.85",
+      };
 
-<script type="module">
-  // Every letter in a 28 unit cell from straight strokes 6.3 wide, like the
-  // logo: centered on 3.15 a stroke sits flush with a cell edge, and strokes
-  // that run past the cell are cut square by it. Every letter reaches all four
-  // edges.
-  const GLYPHS = {
-    " ": "",
-    // A pair of skis.
-    "/": "M2.14 32L12.42 -4M15.58 32L25.86 -4",
-    1: "M-4 3.15H14V32M-4 24.85H32",
-    4: "M3.15 -4V17H24.85M24.85 -4V32",
-    5: "M32 3.15H3.15V14H24.85V24.85H-4",
-    a: "M-4 3.15H24.85V32M24.85 14H3.15V24.85H24.85",
-    b: "M3.15 -4V32M3.15 11H24.85V24.85H3.15",
-    c: "M32 3.15H3.15V24.85H32",
-    d: "M24.85 -4V32M24.85 11H3.15V24.85H24.85",
-    e: "M32 24.85H3.15V3.15H24.85V14H3.15",
-    f: "M9.45 32V3.15H32M-4 14H32",
-    g: "M24.85 -4V24.85H-4M24.85 3.15H3.15V15.75H24.85",
-    h: "M3.15 -4V32M3.15 11H24.85V32",
-    i: "M14 -4V6.3M-4 14H14V24.85M-4 24.85H32",
-    j: "M24.85 -4V6.3M24.85 10.85V24.85H-4",
-    k: "M3.15 -4V32M3 21L28 -4M12 12L32 32",
-    l: "M3.15 -4V24.85H32",
-    m: "M3.15 32V3.15H24.85V32M14 3.15V32",
-    n: "M3.15 32V3.15H24.85V32",
-    o: "M3.15 3.15H24.85V24.85H3.15Z",
-    p: "M3.15 32V3.15H24.85V17H3.15",
-    q: "M24.85 32V3.15H3.15V17H24.85",
-    r: "M3.15 32V3.15H24.85V10",
-    s: "M32 3.15H3.15V14H24.85V24.85H-4",
-    t: "M9.45 -4V24.85H32M-4 9.45H32",
-    u: "M3.15 -4V24.85H24.85V-4",
-    v: "M-2 -4L16 32M30 -4L12 32",
-    w: "M3.15 -4V24.85H24.85V-4M14 -4V24.85",
-    x: "M-4 -4L32 32M32 -4L-4 32",
-    y: "M-4 -4L14 14M32 -4L-4 32",
-    z: "M-4 3.15H32M-4 24.85H32M37 -6L-9 34",
-  };
+      // How wide a letter is for its height, where it isn't square.
+      const WIDTHS = {
+        1: 0.64,
+        i: 0.68,
+        l: 0.72,
+        r: 0.82,
+        t: 0.8,
+        k: 1.04,
+        w: 1.36,
+      };
+      const widthOf = (letter) => WIDTHS[letter] ?? 1;
 
-  // Each letter of "xvyz" is 21 past the same letter of "cade", so stepping
-  // all four together turns one word into the other.
-  const WORDS = ["cade", "xvyz"];
-  const HOLD = 5000;
+      // A stroke and the space between two letters, for a letter's height.
+      const STROKE = 6.3 / 28;
+      const GAP = 0.15;
 
-  const LETTERS = Object.keys(GLYPHS);
-  const paths = document.querySelectorAll(".mark path");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+      // How hard the window is pulled: by the pointer, and when left alone.
+      const QUICK = 16;
+      const SLOW = 7;
 
-  // Each cell's letter, by its place in LETTERS.
-  const spell = (word) => [...word].map((letter) => LETTERS.indexOf(letter));
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const oneLine = matchMedia("(min-width: 44rem)");
+      const header = document.querySelector("header");
+      const list = document.querySelector(".list");
+      const rows = [...list.children];
+      const count = rows.length;
 
-  let shown = spell(WORDS[0]);
-  let frame;
-  let timer;
+      const names = rows.map((link) => [
+        ...link.querySelector("b").textContent.toLowerCase(),
+      ]);
+      const widest = Math.max(
+        ...names.map((letters) =>
+          letters.reduce((sum, letter) => sum + widthOf(letter) + GAP, -GAP),
+        ),
+      );
 
-  // One thing is ever waiting to happen to the mark.
-  function wait(delay, next) {
-    clearTimeout(timer);
-    timer = setTimeout(next, delay);
-  }
+      for (const link of rows)
+        link.insertAdjacentHTML("afterbegin", '<svg aria-hidden="true"></svg>');
 
-  function draw(letters) {
-    shown = letters;
-    paths.forEach((path, index) =>
-      path.setAttribute("d", GLYPHS[LETTERS[letters[index]]]),
-    );
-  }
+      const lit = list.cloneNode(true);
+      lit.classList.add("lit");
+      lit.setAttribute("aria-hidden", "true");
+      for (const link of lit.children) link.tabIndex = -1;
+      list.after(lit);
 
-  // Steps each letter through the alphabet from wherever it is, slow at both
-  // ends and quick through the middle, like a reel settling.
-  function turn(word, duration) {
-    cancelAnimationFrame(frame);
-    const from = shown;
-    const to = spell(word);
-    if (still.matches) return draw(to);
-    const start = performance.now();
+      // To the nearest pixel the screen can show, which keeps every edge sharp.
+      const snap = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio;
 
-    frame = requestAnimationFrame(function step(now) {
-      const t = Math.min(Math.max((now - start) / duration, 0), 1);
-      const eased = t * t * (3 - 2 * t);
-      draw(from.map((a, index) => Math.round(a + (to[index] - a) * eased)));
-      if (t < 1) frame = requestAnimationFrame(step);
-    });
-  }
+      // Fits a letter to a cell without scaling its stroke: a stroke flush with an
+      // edge of the drawn cell stays flush with the same edge here.
+      function fit(d, width, height, stroke) {
+        const to = (v, size) =>
+          snap(((v - 3.15) / 21.7) * (size - stroke)) + stroke / 2;
+        return d.replace(
+          /([MLHV])(-?[\d.]+)(?: (-?[\d.]+))?/g,
+          (_, command, a, b) => {
+            if (command === "V") return `V${to(a, height)}`;
+            const x = command + to(a, width);
+            return b ? `${x} ${to(b, height)}` : x;
+          },
+        );
+      }
 
-  // Left alone, the mark goes back and forth between its two words.
-  function idle(next = 1) {
-    wait(HOLD, () => {
-      if (!still.matches) turn(WORDS[next], 1300);
-      idle(1 - next);
-    });
-  }
+      function draw(svg, letters, size) {
+        const stroke = snap(size * STROKE);
+        const gap = snap(size * GAP);
+        let x = 0;
+        svg.innerHTML = letters
+          .map((letter) => {
+            const width = snap(size * widthOf(letter));
+            const d = fit(GLYPHS[letter], width, size, stroke);
+            const cell = `<svg x="${x}" width="${width}" height="${size}"><path d="${d}" stroke-width="${stroke}" /></svg>`;
+            x += width + gap;
+            return cell;
+          })
+          .join("");
+        svg.setAttribute("width", x - gap);
+        svg.setAttribute("height", size);
+      }
 
-  // Pointing at a link spells its first four letters, or its data-word.
-  for (const link of document.querySelectorAll("main a")) {
-    const word =
-      link.dataset.word ??
-      link.textContent.trim().toLowerCase().slice(0, 4).padEnd(4);
+      // Where each row starts, and where the last one ends.
+      let edges = [];
 
-    const enter = () => {
-      clearTimeout(timer);
-      turn(word, 450);
-    };
+      function layout() {
+        // Whole pixels all the way down: the header, then every row.
+        header.style.minHeight = "";
+        header.style.minHeight =
+          Math.ceil(header.getBoundingClientRect().height) + "px";
+        const tall = list.clientHeight / count;
+        edges = Array.from({ length: count + 1 }, (_, i) => snap(i * tall));
 
-    // The pause lets the pointer cross to the next link without a flicker.
-    const leave = () =>
-      wait(150, () => {
-        turn(WORDS[0], 450);
-        idle();
+        // One size for every name: what the rows have room for, or what lets the
+        // widest one fit.
+        const style = getComputedStyle(rows[0]);
+        const width = rows[0].clientWidth - 2 * parseFloat(style.paddingLeft);
+        const label = rows[0].querySelector("span").getBoundingClientRect();
+        const under = oneLine.matches
+          ? 0
+          : parseFloat(style.rowGap) + label.height;
+        const size = snap(
+          oneLine.matches
+            ? Math.min(tall * 0.56, (width * 0.56) / widest)
+            : Math.min((tall - under) * 0.62, width / widest),
+        );
+
+        for (const { children } of [list, lit]) {
+          names.forEach((letters, i) => {
+            const height = edges[i + 1] - edges[i];
+            const top = snap((height - size - under) / 2);
+            children[i].style.flexBasis = `${height}px`;
+            children[i].style.setProperty("--top", `${top}px`);
+            draw(children[i].firstElementChild, letters, size);
+          });
+        }
+        move();
+      }
+
+      // The window: the row it is on, which can go past the last one, as what
+      // leaves the bottom comes in at the top; and how far it is open, from 0
+      // to 1. It starts closed, a row before the first. It opens from, and
+      // closes to, the hinge, a place down the row.
+      const row = { at: -1, speed: 0, to: -1 };
+      const open = { at: 0, speed: 0, to: 0 };
+      let hinge = 0;
+      let pull = 0;
+      let last = 0;
+      let frame = 0;
+      let timer;
+
+      const wrap = (v) => ((v % count) + count) % count;
+
+      function move() {
+        const y = (v) => {
+          const i = Math.min(Math.floor(v), count - 1);
+          return edges[i] + (edges[i + 1] - edges[i]) * (v - i);
+        };
+        const from = wrap(row.at + hinge * (1 - open.at));
+        const top = y(from);
+        const end = y(Math.min(from + open.at, count));
+        const over = y(Math.max(from + open.at - count, 0));
+        lit.style.clipPath = `polygon(0 ${top}px, 100% ${top}px, 100% ${end}px, 0 ${end}px, 0 0, 100% 0, 100% ${over}px, 0 ${over}px)`;
+      }
+
+      // Springs that never overshoot, so a new row can take over halfway. Says
+      // whether it is still moving.
+      function spring(value, dt) {
+        const off = value.at - value.to;
+        const carry = (value.speed + pull * off) * dt;
+        const fade = Math.exp(-pull * dt);
+        value.at = value.to + (off + carry) * fade;
+        value.speed = (value.speed - pull * carry) * fade;
+        const moving =
+          !still.matches &&
+          (Math.abs(value.at - value.to) >= 0.001 ||
+            Math.abs(value.speed) >= 0.01);
+        if (!moving) {
+          value.at = value.to;
+          value.speed = 0;
+        }
+        return moving;
+      }
+
+      function step(now) {
+        const dt = Math.min((now - last) / 1000, 1 / 30);
+        last = now;
+        const moving = [spring(row, dt), spring(open, dt)].includes(true);
+        move();
+        frame = moving ? requestAnimationFrame(step) : 0;
+      }
+
+      function go(strength) {
+        pull = strength;
+        if (frame) return;
+        last = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+
+      // Slides to a row the short way around, or opens on it if closed.
+      function show(i, strength, from = 0) {
+        if (open.at < 0.01) {
+          row.at = row.to = i;
+          row.speed = 0;
+          hinge = from;
+        } else {
+          const away = wrap(i - row.at);
+          row.to = row.at + (away > count / 2 ? away - count : away);
+        }
+        open.to = 1;
+        go(strength);
+      }
+
+      function hide(to = 1) {
+        // Moving the hinge of a window that is part open would make it jump.
+        if (open.at > 0.99) hinge = to;
+        open.to = 0;
+        go(QUICK);
+      }
+
+      // Left alone, each row has its turn.
+      function idle() {
+        clearTimeout(timer);
+        if (still.matches) return;
+        timer = setTimeout(() => {
+          show(wrap(Math.round(row.to) + 1), SLOW);
+          idle();
+        }, 3500);
+      }
+
+      // How far down a row the pointer is, from 0 to 1.
+      const down = (link, event) => {
+        const { top, height } = link.getBoundingClientRect();
+        return Math.min(Math.max((event.clientY - top) / height, 0), 1);
+      };
+
+      rows.forEach((link, i) => {
+        const point = (from) => {
+          clearTimeout(timer);
+          show(i, QUICK, from);
+        };
+        // The color goes when the pointer or the focus does, unless the focus
+        // is still on a row.
+        const leave = (to) => {
+          const focused = rows.indexOf(list.querySelector(":focus-visible"));
+          if (focused >= 0) return show(focused, QUICK);
+          hide(to);
+          idle();
+        };
+        link.addEventListener("pointerenter", (e) => point(down(link, e)));
+        link.addEventListener("pointerleave", (e) => leave(down(link, e)));
+        link.addEventListener("focus", () => point());
+        link.addEventListener("blur", () => leave());
       });
 
-    link.addEventListener("pointerenter", enter);
-    link.addEventListener("pointerleave", leave);
-    link.addEventListener("focus", () => {
-      if (link.matches(":focus-visible")) enter();
-    });
-    link.addEventListener("blur", leave);
-  }
-
-  idle();
-</script>
+      addEventListener("resize", layout);
+      layout();
+      idle();
+    </script>
+  </body>
+</html>

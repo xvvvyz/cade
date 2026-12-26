@@ -1,5 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 62 62" fill="none" stroke="#111" stroke-width="6.3">
-  <style>@media (prefers-color-scheme: dark) { svg { stroke: #ddd } }</style>
-  <clipPath id="cell"><rect width="28" height="28" /></clipPath>
-  <g transform="translate(0 0)" clip-path="url(#cell)"><path d="M32 3.15H3.15V24.85H32" /></g><g transform="translate(34 0)" clip-path="url(#cell)"><path d="M-4 3.15H24.85V32M24.85 14H3.15V24.85H24.85" /></g><g transform="translate(0 34)" clip-path="url(#cell)"><path d="M24.85 -4V32M24.85 11H3.15V24.85H24.85" /></g><g transform="translate(34 34)" clip-path="url(#cell)"><path d="M32 24.85H3.15V3.15H24.85V14H3.15" /></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <path d="M0 0H16V16H0Z" fill="#f04a1d" />
+  <path d="M13 3H3V13H13V10H6V6H13Z" fill="#120603" />
 </svg>

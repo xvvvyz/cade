@@ -1,0 +1,19 @@
+# Cade
+
+> Cade (@xvvvyz) designs and builds digital products.
+
+## Products
+
+- [Keptnew](https://keptnew.com): Your website, kept new
+- [Cue](https://cuefor.me): One thing at a time
+- [Geoparse](https://geoparse.ai): Environmental site assessments
+- [llog](https://llog.app): Collaborative progress logs
+- [Stitch](https://stitchstudio.ai): AI for insurance operations
+- [541](https://541.ski): The only ski you need
+
+## Elsewhere
+
+- [Signal](https://signal.me/#eu/k0wbY0eeLzzn1GLkJJ3SXYeL23J7XTuOs5zm0BEU-kOJgO1Sl3pDOLc5pKuFb86I)
+- [GitHub](https://github.com/xvvvyz)
+- [X](https://x.com/xvvvyz)
+- [LinkedIn](https://linkedin.com/in/xvvvyz/)

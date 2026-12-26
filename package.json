@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "brand": "bun scripts/render-brand.ts",
+    "card": "bun scripts/render-card.ts",
     "deploy": "wrangler deploy",
     "favicon": "bun scripts/render-favicon.ts",
     "dev": "wrangler dev --ip 0.0.0.0 --port 3000 --live-reload",
