@@ -165,7 +165,9 @@
         min-height: 100svh;
       }
 
+      /* What a tap does is drawn here, not by the browser. */
       a {
+        -webkit-tap-highlight-color: transparent;
         color: inherit;
         text-decoration: none;
       }
@@ -201,18 +203,10 @@
           color 0.15s;
       }
 
-      nav a:is(:active, :focus-visible) {
+      nav a:focus-visible {
         background: var(--ink);
         color: var(--bg);
         outline: none;
-      }
-
-      /* Not on touch screens, where a tap would leave it on. */
-      @media (hover: hover) {
-        nav a:hover {
-          background: var(--ink);
-          color: var(--bg);
-        }
       }
 
       main {
@@ -301,6 +295,11 @@
           text-decoration: underline 1px;
           text-underline-offset: 0.2em;
         }
+
+        nav a:active {
+          color: var(--soft);
+          transition: none;
+        }
       }
 
       /* Wide enough for one line, with the text on the letters' baseline, and the
@@ -316,9 +315,23 @@
           padding: var(--above) var(--gutter) var(--below);
         }
 
+        nav a:active {
+          background: var(--ink);
+          color: var(--bg);
+          transition: none;
+        }
+
         .list a {
           align-items: end;
           grid-template-columns: 1fr auto;
+        }
+      }
+
+      /* Not on touch screens, where a tap would leave it on. */
+      @media (hover: hover) {
+        nav a:hover {
+          background: var(--ink);
+          color: var(--bg);
         }
       }
 
@@ -413,6 +426,9 @@
 
       // How hard the window is pulled to where it is going.
       const PULL = 16;
+
+      // How long after a finger lifts its tap can still come, in milliseconds.
+      const TAP = 120;
 
       const still = matchMedia("(prefers-reduced-motion: reduce)");
       const oneLine = matchMedia("(width >= 44rem)");
@@ -561,6 +577,15 @@
         frame = moving ? requestAnimationFrame(step) : 0;
       }
 
+      // Puts the window where it is going at once.
+      function settle() {
+        for (const value of [row, open]) {
+          value.at = value.to;
+          value.speed = 0;
+        }
+        move();
+      }
+
       function go() {
         if (frame) return;
         last = performance.now();
@@ -600,12 +625,48 @@
         else show(focused);
       }
 
+      // Under a finger the color comes and goes at once. It comes before the tap
+      // does, as Safari stops drawing a page that a tap is leaving, and then stays
+      // until the next page takes over.
+      let lifted = 0;
+      const touch = (event) => event.pointerType === "touch";
+
+      function press(i) {
+        clearTimeout(lifted);
+        row.to = i;
+        open.to = 1;
+        settle();
+      }
+
+      function release() {
+        clearTimeout(lifted);
+        leave();
+        settle();
+      }
+
       rows.forEach((link, i) => {
-        link.addEventListener("pointerenter", (e) => show(i, down(link, e)));
-        link.addEventListener("pointerleave", (e) => leave(down(link, e)));
+        link.addEventListener("pointerenter", (e) => {
+          if (touch(e)) press(i);
+          else show(i, down(link, e));
+        });
+        link.addEventListener("pointerleave", (e) => {
+          if (touch(e)) lifted = setTimeout(release, TAP);
+          else leave(down(link, e));
+        });
+        // What the finger does is a scroll.
+        link.addEventListener("pointercancel", release);
+        link.addEventListener("click", () => clearTimeout(lifted));
         link.addEventListener("focus", () => show(i));
         link.addEventListener("blur", () => leave());
       });
+
+      // Closes unseen, so that coming back finds the list as it was.
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) release();
+      });
+
+      // Without this, Safari on a phone never shows a link as :active.
+      document.addEventListener("touchstart", () => {}, { passive: true });
 
       addEventListener("resize", layout);
       layout();
