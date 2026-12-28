@@ -192,20 +192,18 @@
       }
 
       nav {
+        --fill: var(--ink);
+        --text: var(--bg);
         display: flex;
         grid-area: links;
       }
 
       nav a {
         text-box: trim-both cap alphabetic;
-        transition:
-          background 0.15s,
-          color 0.15s;
       }
 
-      nav a:focus-visible {
-        background: var(--ink);
-        color: var(--bg);
+      /* The band of color shows where the focus is. */
+      a:focus-visible {
         outline: none;
       }
 
@@ -234,11 +232,6 @@
         padding: var(--top, 1.5rem) var(--gutter) 0;
       }
 
-      /* The band of color shows where the focus is. */
-      .list a:focus-visible {
-        outline: none;
-      }
-
       .list svg {
         display: block;
         fill: none;
@@ -264,8 +257,8 @@
         white-space: nowrap;
       }
 
-      /* The same list in color, laid over the first and seen through a window one
-         row tall, which the script moves. */
+      /* The same links in color, laid over the first and seen through a window the
+         size of one, which the script moves. */
       .lit {
         clip-path: inset(0 0 100%);
         pointer-events: none;
@@ -298,7 +291,22 @@
 
         nav a:active {
           color: var(--soft);
-          transition: none;
+        }
+
+        /* Not on touch screens, where a tap would leave it on. */
+        @media (hover: hover) {
+          nav a:hover {
+            color: var(--soft);
+          }
+        }
+
+        nav a:focus-visible {
+          background: var(--fill);
+          color: var(--text);
+        }
+
+        nav.lit {
+          display: none;
         }
       }
 
@@ -315,23 +323,9 @@
           padding: var(--above) var(--gutter) var(--below);
         }
 
-        nav a:active {
-          background: var(--ink);
-          color: var(--bg);
-          transition: none;
-        }
-
         .list a {
           align-items: end;
           grid-template-columns: 1fr auto;
-        }
-      }
-
-      /* Not on touch screens, where a tap would leave it on. */
-      @media (hover: hover) {
-        nav a:hover {
-          background: var(--ink);
-          color: var(--bg);
         }
       }
 
@@ -433,6 +427,7 @@
       const still = matchMedia("(prefers-reduced-motion: reduce)");
       const oneLine = matchMedia("(width >= 44rem)");
       const header = document.querySelector("header");
+      const nav = document.querySelector("nav");
       const list = document.querySelector(".list");
       const rows = [...list.children];
       const count = rows.length;
@@ -448,12 +443,6 @@
 
       for (const link of rows)
         link.insertAdjacentHTML("afterbegin", '<svg aria-hidden="true"></svg>');
-
-      const lit = list.cloneNode(true);
-      lit.classList.add("lit");
-      lit.setAttribute("aria-hidden", "true");
-      for (const link of lit.children) link.tabIndex = -1;
-      list.after(lit);
 
       // To the nearest pixel the screen can show, which keeps every edge sharp.
       const snap = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio;
@@ -490,16 +479,187 @@
         svg.setAttribute("height", size);
       }
 
-      // Where each row starts, and where the last one ends.
-      let edges = [];
+      // Puts a value where it is going at once.
+      function rest(value) {
+        value.at = value.to;
+        value.speed = 0;
+      }
 
-      function layout() {
-        // Whole pixels all the way down: the intro, then every row.
+      // Moves a value like a spring that never overshoots, so that it can be sent
+      // elsewhere halfway. Says whether it is still moving.
+      function spring(value, dt) {
+        const off = value.at - value.to;
+        const carry = (value.speed + PULL * off) * dt;
+        const fade = Math.exp(-PULL * dt);
+        value.at = value.to + (off + carry) * fade;
+        value.speed = (value.speed - PULL * carry) * fade;
+        const moving =
+          !still.matches &&
+          (Math.abs(value.at - value.to) >= 0.001 ||
+            Math.abs(value.speed) >= 0.01);
+        if (!moving) rest(value);
+        return moving;
+      }
+
+      const touch = (event) => event.pointerType === "touch";
+
+      // Lays a copy of a group's links over them, in color, and moves the window it
+      // is seen through. `across` is for links side by side, not in rows.
+      function light(group, across = false) {
+        const links = [...group.children];
+        const lit = group.cloneNode(true);
+        lit.classList.add("lit");
+        lit.setAttribute("aria-hidden", "true");
+        for (const link of lit.children) link.tabIndex = -1;
+        group.after(lit);
+
+        // Where each link starts, and where the last one ends.
+        let edges = [];
+
+        // The window: the link it is on, and how far it is open, from 0 to 1. It
+        // opens from, and closes to, the hinge, a place along the link.
+        const on = { at: 0, speed: 0, to: 0 };
+        const open = { at: 0, speed: 0, to: 0 };
+        let hinge = 0;
+        let last = 0;
+        let frame = 0;
+
+        function move() {
+          // Closed as the styles have it, or a sliver could show where edges round.
+          if (open.at === 0) {
+            lit.style.clipPath = "";
+            return;
+          }
+          const place = (v) => {
+            const i = Math.min(Math.floor(v), links.length - 1);
+            return edges[i] + (edges[i + 1] - edges[i]) * (v - i);
+          };
+          const from = on.at + hinge * (1 - open.at);
+          const start = place(from);
+          const end = edges[links.length] - place(from + open.at);
+          lit.style.clipPath = across
+            ? `inset(0 ${end}px 0 ${start}px)`
+            : `inset(${start}px 0 ${end}px)`;
+        }
+
+        function step(now) {
+          const dt = Math.min((now - last) / 1000, 1 / 30);
+          last = now;
+          const moving = [spring(on, dt), spring(open, dt)].includes(true);
+          move();
+          frame = moving ? requestAnimationFrame(step) : 0;
+        }
+
+        function go() {
+          if (frame) return;
+          last = performance.now();
+          frame = requestAnimationFrame(step);
+        }
+
+        // Puts the window where it is going at once.
+        function settle() {
+          rest(on);
+          rest(open);
+          move();
+        }
+
+        // Slides to a link, or opens on it if closed.
+        function show(i, from = 0) {
+          if (open.at < 0.01) {
+            on.at = i;
+            on.speed = 0;
+            hinge = from;
+          }
+          on.to = i;
+          open.to = 1;
+          go();
+        }
+
+        function hide(to = 1) {
+          // Moving the hinge of a window that is part open would make it jump.
+          if (open.at > 0.99) hinge = to;
+          open.to = 0;
+          go();
+        }
+
+        // The color goes when the pointer or the focus does, unless the focus is
+        // still on a link.
+        function leave(to) {
+          const focused = links.indexOf(group.querySelector(":focus-visible"));
+          if (focused < 0) hide(to);
+          else show(focused);
+        }
+
+        // How far along a link the pointer is, from 0 to 1.
+        function along(link, event) {
+          const box = link.getBoundingClientRect();
+          const v = across
+            ? (event.clientX - box.left) / box.width
+            : (event.clientY - box.top) / box.height;
+          return Math.min(Math.max(v, 0), 1);
+        }
+
+        // Under a finger the color comes and goes at once. It comes before the tap
+        // does, as Safari stops drawing a page that a tap is leaving, and then stays
+        // until the next page takes over.
+        let lifted = 0;
+
+        function press(i) {
+          clearTimeout(lifted);
+          show(i);
+          settle();
+        }
+
+        function release() {
+          clearTimeout(lifted);
+          leave();
+          settle();
+        }
+
+        links.forEach((link, i) => {
+          link.addEventListener("pointerenter", (e) => {
+            if (touch(e)) press(i);
+            else show(i, along(link, e));
+          });
+          link.addEventListener("pointerleave", (e) => {
+            if (touch(e)) lifted = setTimeout(release, TAP);
+            else leave(along(link, e));
+          });
+          // What the finger does is a scroll.
+          link.addEventListener("pointercancel", release);
+          link.addEventListener("click", () => clearTimeout(lifted));
+          link.addEventListener("focus", () => show(i));
+          link.addEventListener("blur", () => leave());
+        });
+
+        // Closes unseen, so that coming back finds the links as they were.
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) release();
+        });
+
+        // To be called when the links have moved.
+        function measure() {
+          const box = group.getBoundingClientRect();
+          const starts = links.map((link) => {
+            const { left, top } = link.getBoundingClientRect();
+            return snap(across ? left - box.left : top - box.top);
+          });
+          edges = [...starts, across ? box.width : box.height];
+          move();
+        }
+
+        return { lit, measure };
+      }
+
+      const listLight = light(list);
+      const navLight = light(nav, true);
+
+      // Whole pixels all the way down: the intro, then every row.
+      function layoutRows() {
         header.style.minHeight = "";
         header.style.minHeight =
           Math.ceil(header.getBoundingClientRect().height) + "px";
         const tall = list.clientHeight / count;
-        edges = Array.from({ length: count + 1 }, (_, i) => snap(i * tall));
 
         // One size for every name: what the rows have room for, or what lets the
         // widest one fit.
@@ -515,155 +675,36 @@
             : Math.min((tall - under) * 0.62, width / widest),
         );
 
-        for (const { children } of [list, lit]) {
+        for (const { children } of [list, listLight.lit]) {
           names.forEach((letters, i) => {
-            const height = edges[i + 1] - edges[i];
+            const height = snap((i + 1) * tall) - snap(i * tall);
             const top = snap((height - size - under) / 2);
             children[i].style.flexBasis = `${height}px`;
             children[i].style.setProperty("--top", `${top}px`);
             draw(children[i].firstElementChild, letters, size);
           });
         }
-        move();
+        listLight.measure();
       }
 
-      // The window: the row it is on, and how far it is open, from 0 to 1. It
-      // opens from, and closes to, the hinge, a place down the row.
-      const row = { at: 0, speed: 0, to: 0 };
-      const open = { at: 0, speed: 0, to: 0 };
-      let hinge = 0;
-      let last = 0;
-      let frame = 0;
-
-      function move() {
-        // Closed as the styles have it, or a sliver could show where edges round.
-        if (open.at === 0) {
-          lit.style.clipPath = "";
-          return;
-        }
-        const y = (v) => {
-          const i = Math.min(Math.floor(v), count - 1);
-          return edges[i] + (edges[i + 1] - edges[i]) * (v - i);
-        };
-        const from = row.at + hinge * (1 - open.at);
-        const under = edges[count] - y(from + open.at);
-        lit.style.clipPath = `inset(${y(from)}px 0 ${under}px)`;
+      // And whole pixels across, for every link elsewhere.
+      function layoutLinks() {
+        const links = [...nav.children];
+        for (const link of links) link.style.minWidth = "";
+        const widths = links.map((link) =>
+          Math.ceil(link.getBoundingClientRect().width),
+        );
+        for (const { children } of [nav, navLight.lit])
+          widths.forEach((width, i) => {
+            children[i].style.minWidth = `${width}px`;
+          });
+        navLight.measure();
       }
 
-      // Springs that never overshoot, so a new row can take over halfway. Says
-      // whether it is still moving.
-      function spring(value, dt) {
-        const off = value.at - value.to;
-        const carry = (value.speed + PULL * off) * dt;
-        const fade = Math.exp(-PULL * dt);
-        value.at = value.to + (off + carry) * fade;
-        value.speed = (value.speed - PULL * carry) * fade;
-        const moving =
-          !still.matches &&
-          (Math.abs(value.at - value.to) >= 0.001 ||
-            Math.abs(value.speed) >= 0.01);
-        if (!moving) {
-          value.at = value.to;
-          value.speed = 0;
-        }
-        return moving;
+      function layout() {
+        layoutRows();
+        layoutLinks();
       }
-
-      function step(now) {
-        const dt = Math.min((now - last) / 1000, 1 / 30);
-        last = now;
-        const moving = [spring(row, dt), spring(open, dt)].includes(true);
-        move();
-        frame = moving ? requestAnimationFrame(step) : 0;
-      }
-
-      // Puts the window where it is going at once.
-      function settle() {
-        for (const value of [row, open]) {
-          value.at = value.to;
-          value.speed = 0;
-        }
-        move();
-      }
-
-      function go() {
-        if (frame) return;
-        last = performance.now();
-        frame = requestAnimationFrame(step);
-      }
-
-      // Slides to a row, or opens on it if closed.
-      function show(i, from = 0) {
-        if (open.at < 0.01) {
-          row.at = i;
-          row.speed = 0;
-          hinge = from;
-        }
-        row.to = i;
-        open.to = 1;
-        go();
-      }
-
-      function hide(to = 1) {
-        // Moving the hinge of a window that is part open would make it jump.
-        if (open.at > 0.99) hinge = to;
-        open.to = 0;
-        go();
-      }
-
-      // How far down a row the pointer is, from 0 to 1.
-      const down = (link, event) => {
-        const { top, height } = link.getBoundingClientRect();
-        return Math.min(Math.max((event.clientY - top) / height, 0), 1);
-      };
-
-      // The color goes when the pointer or the focus does, unless the focus is
-      // still on a row.
-      function leave(to) {
-        const focused = rows.indexOf(list.querySelector(":focus-visible"));
-        if (focused < 0) hide(to);
-        else show(focused);
-      }
-
-      // Under a finger the color comes and goes at once. It comes before the tap
-      // does, as Safari stops drawing a page that a tap is leaving, and then stays
-      // until the next page takes over.
-      let lifted = 0;
-      const touch = (event) => event.pointerType === "touch";
-
-      function press(i) {
-        clearTimeout(lifted);
-        row.to = i;
-        open.to = 1;
-        settle();
-      }
-
-      function release() {
-        clearTimeout(lifted);
-        leave();
-        settle();
-      }
-
-      rows.forEach((link, i) => {
-        link.addEventListener("pointerenter", (e) => {
-          if (touch(e)) press(i);
-          else show(i, down(link, e));
-        });
-        link.addEventListener("pointerleave", (e) => {
-          if (touch(e)) lifted = setTimeout(release, TAP);
-          else leave(down(link, e));
-        });
-        // What the finger does is a scroll.
-        link.addEventListener("pointercancel", release);
-        link.addEventListener("click", () => clearTimeout(lifted));
-        link.addEventListener("focus", () => show(i));
-        link.addEventListener("blur", () => leave());
-      });
-
-      // Closes unseen, so that coming back finds the list as it was.
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) release();
-      });
 
       // Without this, Safari on a phone never shows a link as :active.
       document.addEventListener("touchstart", () => {}, { passive: true });
