@@ -75,6 +75,7 @@
             "sameAs": [
               "https://github.com/xvvvyz",
               "https://x.com/xvvvyz",
+              "https://instagram.com/cadescroggins/",
               "https://linkedin.com/in/xvvvyz/"
             ]
           },
@@ -274,17 +275,17 @@
         color: inherit;
       }
 
-      /* Too narrow for them beside the intro, the links are a line under the list. */
-      @media (width < 44rem) {
+      /* Too narrow for them beside the intro, the links are a line under the list,
+         closer together on the smallest phones. */
+      @media (width < 48rem) {
         nav {
+          --apart: clamp(0.1875rem, (100vw - 18.75rem) / 8, 0.75rem);
           box-shadow: inset 0 1px var(--line);
-          min-height: 3.5rem;
-          padding-inline: calc(var(--gutter) - 0.75rem);
+          padding-inline: calc(var(--gutter) - var(--apart));
         }
 
         nav a {
-          align-content: center;
-          padding-inline: 0.75rem;
+          padding: var(--below) var(--apart) var(--above);
           text-decoration: underline 1px;
           text-underline-offset: 0.2em;
         }
@@ -312,7 +313,7 @@
 
       /* Wide enough for one line, with the text on the letters' baseline, and the
          links as cells beside the intro. The script's `oneLine` is the same width. */
-      @media (width >= 44rem) {
+      @media (width >= 48rem) {
         body {
           grid-template: "intro links" auto "list list" 1fr / 1fr auto;
         }
@@ -330,7 +331,7 @@
       }
 
       /* Wide enough for the intro to be one line too. */
-      @media (width >= 50rem) {
+      @media (width >= 56rem) {
         h1,
         header p {
           display: inline;
@@ -350,6 +351,7 @@
       >
       <a href="https://github.com/xvvvyz">GitHub</a>
       <a href="https://x.com/xvvvyz">X</a>
+      <a href="https://instagram.com/cadescroggins/">Instagram</a>
       <a href="https://linkedin.com/in/xvvvyz/">LinkedIn</a>
     </nav>
     <main>
@@ -425,7 +427,7 @@
       const TAP = 120;
 
       const still = matchMedia("(prefers-reduced-motion: reduce)");
-      const oneLine = matchMedia("(width >= 44rem)");
+      const oneLine = matchMedia("(width >= 48rem)");
       const header = document.querySelector("header");
       const nav = document.querySelector("nav");
       const list = document.querySelector(".list");
