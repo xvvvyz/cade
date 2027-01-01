@@ -1,15 +1,19 @@
 // The site's icons: the mark on its own background, so it reads on any tab bar
-// or home screen. A tab's fills all but its edge, as it is drawn smallest.
+// or home screen.
 //
 //   bun run favicon
 
 import { writeFile } from "node:fs/promises";
 import sharp from "sharp";
-import { BACKGROUND, mark } from "./lib/mark";
+import { BACKGROUND, mark, MARK_SIZE } from "./lib/mark";
 import { MARK } from "./lib/pictures";
 
-const icon = (size: number, margin: number) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path d="M0 0H${size}V${size}H0Z" fill="${BACKGROUND}"/>${mark(size, margin)}</svg>\n`;
+/** The mark `share` of the width of a square `size` wide. */
+const icon = (size: number, share: number) => {
+  const side = size * share;
+  const margin = (size - side) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><path d="M0 0H${size}V${size}H0Z" fill="${BACKGROUND}"/><g transform="translate(${margin} ${margin}) scale(${side / MARK_SIZE})">${mark()}</g></svg>\n`;
+};
 
 /** An icon as a PNG, drawn at its own size rather than scaled to it from the
  * `drawn` units it is laid out in. */
@@ -18,13 +22,14 @@ const png = (svg: string, size: number, drawn: number) =>
     .resize(size, size)
     .png();
 
-/** Laid out on the 16 pixels of a tab's icon, so every edge there is sharp. */
+/** Laid out on the 16 pixels of a tab's icon, one to each of the mark's units,
+ * so every edge there is sharp. */
 const TAB = 16;
-const tab = icon(TAB, 1);
+const tab = icon(TAB, MARK_SIZE / TAB);
 await writeFile("public/favicon.svg", tab);
 
 const HOME = 180;
-const home = icon(HOME, (HOME * (1 - MARK.square)) / 2);
+const home = icon(HOME, MARK.square);
 await png(home, HOME, HOME).toFile("public/apple-touch-icon.png");
 
 // An ICO is a directory of images; each entry here holds a whole PNG.
