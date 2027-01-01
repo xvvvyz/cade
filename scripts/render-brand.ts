@@ -1,82 +1,92 @@
-// A profile's logo (`brand/logo.png`): "xvyz" set two letters to a row, each
-// letter a few straight strokes cut square at the edges of its cell, in the
-// page's light colors. The mark is as wide as Geoparse's globe in its logo
-// (67.5% of the square), so the two sit the same size in a profile's circle.
+// The pictures the site is shown by elsewhere: a link's preview
+// (`public/card.png`) and a profile's pictures and banners (`brand/`). The
+// preview sets "cade" inside the mark, and both it and the banners run the
+// mark's lines off the right edge.
 //
 //   bun run brand
 
-import { mkdir } from "node:fs/promises";
-import sharp from "sharp";
+import { BACKGROUND, lines, mark, MARK_LINES } from "./lib/mark";
+import {
+  AVATAR,
+  drawPictures,
+  inAvatar,
+  LINKEDIN_BANNER,
+  MARK,
+  PREVIEW,
+  type Size,
+} from "./lib/pictures";
 
-/** Drawn at twice the size a profile asks for, for sharp screens. */
-const SIZE = 800;
-const MARK = 0.675;
-/** The light theme's background and text in public/index.html. */
-const BACKGROUND = "#e8e8e8";
-const TEXT = "#111";
+/** The dark theme's text in public/index.html. */
+const TEXT = "#e8e8e8";
 
-/** In mark units: each letter's cell, the gap between cells, the stroke. */
-const CELL = 28;
-const GAP = 6;
-const STROKE = 6.3;
+/** A person's banner on LinkedIn, taller than a page's. */
+const PROFILE_BANNER: Size = { height: 396, width: 1584 };
 
-/** Lines and bars in a cell's own units; lines run past the cell, which cuts
- * their ends square. */
-const LETTERS: Record<string, { bars?: number[][]; lines: number[][] }> = {
-  // Both diagonals, corner to corner.
-  x: {
-    lines: [
-      [-4, -4, 32, 32],
-      [32, -4, -4, 32],
-    ],
-  },
-  // Two strokes from the top corners, meeting at the foot's middle.
-  v: {
-    lines: [
-      [-2, -4, 16, 32],
-      [30, -4, 12, 32],
-    ],
-  },
-  // The x with its lower right arm gone, the other stopping in the middle.
-  y: {
-    lines: [
-      [-4, -4, 14, 14],
-      [32, -4, -4, 32],
-    ],
-  },
-  // Bars top and bottom, and a diagonal from the top bar's right end to the
-  // bottom bar's left end.
-  z: {
-    bars: [
-      [0, 0],
-      [0, CELL - STROKE],
-    ],
-    lines: [[37, -6, -9, 34]],
-  },
+/** "cade" in the page's letters, each drawn 28 units square. */
+const LETTERS = [
+  "M32 3.15H3.15V24.85H32",
+  "M-4 3.15H24.85V32M24.85 14H3.15V24.85H24.85",
+  "M24.85 -4V32M24.85 11H3.15V24.85H24.85",
+  "M32 24.85H3.15V3.15H24.85V14H3.15",
+];
+
+/** The word in the middle of a picture, its letters `size` tall. */
+const word = ({ height, width }: Size, size: number) => {
+  const step = size * 1.15;
+  const left = (width - step * (LETTERS.length - 1) - size) / 2;
+  return LETTERS.map(
+    (d, index) =>
+      `<svg x="${left + index * step}" y="${(height - size) / 2}" width="${size}" height="${size}" viewBox="0 0 28 28"><path d="${d}" fill="none" stroke="${TEXT}" stroke-width="6.3"/></svg>`,
+  ).join("");
 };
 
-const side = 2 * CELL + GAP;
-const frame = side / MARK;
-const pad = (frame - side) / 2;
+/** The mark's lines from `x` to past the right edge, halfway down. */
+const running = (
+  size: Size,
+  {
+    band,
+    height = band * MARK_LINES,
+    x,
+  }: Record<"band" | "x", number> & {
+    height?: number;
+  },
+  inside = "",
+) =>
+  `<svg width="${size.width}" height="${size.height}">${lines({ band, height, width: size.width - x, x, y: (size.height - height) / 2 })}${inside}</svg>`;
 
-const cells = ["x", "v", "y", "z"].map((letter, index) => {
-  const x = (index % 2) * (CELL + GAP);
-  const y = Math.floor(index / 2) * (CELL + GAP);
-  const { bars = [], lines } = LETTERS[letter];
+const avatar = `<svg viewBox="0 0 70 70">${mark(70)}</svg>`;
 
-  return `
-    <clipPath id="${letter}"><rect width="${CELL}" height="${CELL}" /></clipPath>
-    <g transform="translate(${x} ${y})" clip-path="url(#${letter})">
-      ${bars.map(([bx, by]) => `<rect x="${bx}" y="${by}" width="${CELL}" height="${STROKE}" />`).join("")}
-      ${lines.map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${TEXT}" stroke-width="${STROKE}" />`).join("")}
-    </g>`;
-});
-
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="${-pad} ${-pad} ${frame} ${frame}">
-  <rect x="${-pad}" y="${-pad}" width="${frame}" height="${frame}" fill="${BACKGROUND}" />
-  <g fill="${TEXT}">${cells.join("")}</g>
-</svg>`;
-
-await mkdir("brand", { recursive: true });
-await sharp(Buffer.from(svg)).png().toFile("brand/logo.png");
-console.log("Wrote brand/logo.png");
+await drawPictures(
+  [
+    {
+      body: running(
+        PREVIEW,
+        { band: 50, height: 502, x: 120 },
+        word(PREVIEW, 118),
+      ),
+      path: "public/card.png",
+      size: PREVIEW,
+    },
+    {
+      body: inAvatar(avatar, MARK.square),
+      path: "brand/avatar.png",
+      size: AVATAR,
+    },
+    {
+      body: inAvatar(avatar, MARK.inCircle),
+      path: "brand/avatar-circle.png",
+      size: AVATAR,
+    },
+    {
+      body: running(LINKEDIN_BANNER, { band: 28, x: 850 }),
+      path: "brand/linkedin-banner.png",
+      size: LINKEDIN_BANNER,
+    },
+    {
+      body: running(PROFILE_BANNER, { band: 44, x: 800 }),
+      path: "brand/linkedin-profile-banner.png",
+      size: PROFILE_BANNER,
+    },
+  ],
+  `body{background:${BACKGROUND}}`,
+);
