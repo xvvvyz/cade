@@ -7,7 +7,7 @@
 - [Keptnew](https://keptnew.com): Your website, kept new
 - [Cue](https://cuefor.me): Eat, train and sleep on cue
 - [Geoparse](https://geoparse.ai): Environmental site assessments
-- [llog](https://llog.app): Collaborative progress logs
+- [llog](https://llog.app): Know how the week really went
 - [Stitch](https://stitchstudio.ai): AI for insurance operations
 - [541](https://541.ski): The only ski you need
 
