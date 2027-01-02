@@ -125,6 +125,13 @@
                 "name": "541",
                 "description": "The only ski you need",
                 "url": "https://541.ski"
+              },
+              {
+                "@type": "ListItem",
+                "position": 7,
+                "name": "Tilde",
+                "description": "Minimal browser startpage",
+                "url": "https://github.com/xvvvyz/tilde"
               }
             ]
           }
@@ -151,7 +158,7 @@
         /* The links elsewhere are a line under the list, as tall as this. */
         --foot: round(clamp(4rem, 20vw, 5.5rem), 1px);
         /* The intro is as tall as a row of the list. */
-        --row: max(5rem, round(down, (100svh - var(--foot)) / 7, 1px));
+        --row: max(5rem, round(down, (100svh - var(--foot)) / 8, 1px));
         -webkit-font-smoothing: antialiased;
         background: var(--bg);
         color: var(--ink);
@@ -205,6 +212,7 @@
 
       nav {
         --fill: var(--ink);
+        --logo: round(1.375rem, 1px);
         --text: var(--bg);
         display: flex;
         grid-area: links;
@@ -213,25 +221,19 @@
       nav a {
         align-items: center;
         display: flex;
-        flex: 1 0 0;
-        gap: 0.6em;
         justify-content: center;
       }
 
       nav svg {
         fill: currentColor;
         flex: none;
-        height: 1.375rem;
-        width: 1.375rem;
-      }
-
-      nav span {
-        text-box: trim-both cap alphabetic;
+        height: var(--logo);
+        width: var(--logo);
       }
 
       main {
         grid-area: list;
-        min-height: calc(6 * var(--row));
+        min-height: calc(7 * var(--row));
         position: relative;
       }
 
@@ -263,8 +265,10 @@
         overflow: hidden;
       }
 
-      /* The name is drawn, so its text is only for those who can't see it. */
-      .list svg + b {
+      /* The name is drawn, or a logo, so its text is only for those who can't see
+         it. */
+      svg + b,
+      svg + span {
         clip-path: inset(50%);
         height: 1px;
         overflow: hidden;
@@ -294,8 +298,8 @@
         color: inherit;
       }
 
-      /* Too narrow for their names, the links elsewhere are only logos, evenly apart
-         with the outer two at the gutters. */
+      /* Under the list, the links elsewhere are evenly apart with the outer two at
+         the gutters. */
       @media (width < 48rem) {
         nav a {
           flex: 2 0 auto;
@@ -312,18 +316,10 @@
           justify-content: end;
           padding-right: var(--gutter);
         }
-
-        nav span {
-          clip-path: inset(50%);
-          height: 1px;
-          overflow: hidden;
-          position: absolute;
-          width: 1px;
-        }
       }
 
       /* Wide enough for one line, with the text on the letters' baseline, and the
-         links as cells beside the intro. Only here are there lines between links.
+         links elsewhere beside the intro. Only here are there lines, between rows.
          The script's `oneLine` is the same width. */
       @media (width >= 48rem) {
         body {
@@ -338,13 +334,16 @@
           padding-bottom: var(--above);
         }
 
+        h1,
+        header p {
+          display: inline;
+        }
+
+        /* The middle of a logo is the middle of the intro's capitals. */
         nav a {
-          align-items: start;
-          flex: none;
-          flex-direction: column;
-          gap: 0.5rem;
-          justify-content: space-between;
-          padding: var(--above) var(--gutter);
+          align-items: end;
+          padding: 0 var(--gutter)
+            round(var(--above) + (1cap - var(--logo)) / 2, 1px);
         }
 
         .list a {
@@ -352,20 +351,8 @@
           grid-template-columns: 1fr auto;
         }
 
-        nav:not(.lit) a {
-          box-shadow: inset 1px 0 var(--line);
-        }
-
         .list:not(.lit) a {
           box-shadow: inset 0 1px var(--line);
-        }
-      }
-
-      /* Wide enough for the intro to be one line too. */
-      @media (width >= 56rem) {
-        h1,
-        header p {
-          display: inline;
         }
       }
     </style>
@@ -437,6 +424,11 @@
         <a href="https://541.ski" style="--fill: #a8063a; --text: #f6e9ec"
           ><b>541</b> <span>The only ski you need</span></a
         >
+        <a
+          href="https://github.com/xvvvyz/tilde"
+          style="--fill: var(--ink); --text: var(--bg)"
+          ><b>Tilde</b> <span>Minimal browser startpage</span></a
+        >
       </div>
     </main>
     <script type="module">
@@ -449,6 +441,7 @@
         5: "M32 3.15H3.15V14H24.85V24.85H-4",
         a: "M-4 3.15H24.85V32M24.85 14H3.15V24.85H24.85",
         c: "M32 3.15H3.15V24.85H32",
+        d: "M24.85 -4V24.85H3.15V11H24.85",
         e: "M32 24.85H3.15V3.15H24.85V14H3.15",
         g: "M24.85 -4V24.85H-4M24.85 3.15H3.15V14H24.85",
         h: "M3.15 -4V32M3.15 11H24.85V32",
@@ -746,26 +739,9 @@
         listLight.measure();
       }
 
-      // And whole pixels across, for every link elsewhere that is beside the intro.
-      // Under the list they share its width.
-      function layoutLinks() {
-        const links = [...nav.children];
-        for (const link of links) link.style.minWidth = "";
-        const widths = links.map((link) =>
-          oneLine.matches
-            ? `${Math.ceil(link.getBoundingClientRect().width)}px`
-            : "",
-        );
-        for (const { children } of [nav, navLight.lit])
-          widths.forEach((width, i) => {
-            children[i].style.minWidth = width;
-          });
-        navLight.measure();
-      }
-
       function layout() {
         layoutRows();
-        layoutLinks();
+        navLight.measure();
       }
 
       // Without this, Safari on a phone never shows a link as :active.
