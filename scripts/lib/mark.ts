@@ -1,7 +1,7 @@
 // The mark: a solid "c" in the page's block letters, heavier than they are so
-// it holds up in a tab, on a yellow that stands out on light and dark alike.
+// it holds up in a tab, on a purple that all but spells the name.
 
-export const BACKGROUND = "#ffd21f";
+export const BACKGROUND = "#caaade";
 
 /** The light theme's text in public/index.html. */
 export const INK = "#111";
